@@ -1,6 +1,6 @@
 # Material interface review
 
-These are Windows screenshots from the design branch (base `148efd301`, Qt 6.12).
+These are Windows screenshots from the design branch (base `148efd301`, review `258a7ce18`, Qt 6.12).
 Each link opens an actual client window. Sizes are in device-independent pixels
 after Windows constrained the window to the available display.
 
@@ -12,6 +12,24 @@ after Windows constrained the window to the available display.
 | en | Light | 100% | 779 × 591 | [on](layouts/en-Light-100-on.png) · [off](layouts/en-Light-100-off.png) | [selection](layouts/en-Light-100-selection.png) | [invalid](layouts/en-Light-100-invalid.png) | [behavior](layouts/en-Light-100-behavior.png) | [queue](layouts/en-Light-100-queue.png) |
 | ru | Dark | 125% | 610 × 720 | [on](layouts/ru-Dark-125-on.png) · [off](layouts/ru-Dark-125-off.png) | [selection](layouts/ru-Dark-125-selection.png) | [invalid](layouts/ru-Dark-125-invalid.png) | [behavior](layouts/ru-Dark-125-behavior.png) | [queue](layouts/ru-Dark-125-queue.png) |
 | ru | Light | 200% | 962 × 525 | [on](layouts/ru-Light-200-on.png) · [off](layouts/ru-Light-200-off.png) | [selection](layouts/ru-Light-200-selection.png) | [invalid](layouts/ru-Light-200-invalid.png) | [behavior](layouts/ru-Light-200-behavior.png) | [queue](layouts/ru-Light-200-queue.png) |
+
+## Alignment checks
+
+Across 12 combinations of window size, language and theme, all 30 groups of
+comparable controls line up. None of the 96 page captures required horizontal
+scrolling. The English windows were 640, 845 and 1150 DIP wide. Russian and
+Arabic were tested at 700 and 950 DIP. A separate narrow profile at 125%
+scaling is shown above.
+
+| Group | Maximum edge difference before | After |
+| --- | ---: | ---: |
+| Speed · download | 12 DIP | 0 |
+| Appearance · language, style, color scheme | 59 DIP | 0 |
+| Queue · seven limits | 53 DIP | 0 |
+| I2P and proxy · host | 135 DIP | 0 |
+| I2P and proxy · port | 101 DIP | 0 |
+| Saving management | 183 DIP | 0 |
+| Web UI session limits | 132 DIP | 0 |
 
 ## What changed during review
 
@@ -34,8 +52,8 @@ These are review observations, not an accessibility certification.
 
 ## Limits
 
-Some existing Widgets pages still scroll horizontally at 610 DIP in Russian.
-At 200% zoom a vertical scrollbar can appear while a time error is shown.
+The Russian BitTorrent page still scrolls horizontally in the separate 610 DIP window.
+The scheduler now reserves space for the error before editing begins.
 The new English error message needs translation. Full screen-reader testing
 and high-contrast testing on real desktops remain open. The screenshots are
 design comparisons, independent of the release VM tests.
