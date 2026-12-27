@@ -14,6 +14,13 @@ selection from focus in both light and dark themes. At narrow widths the day
 selector moves below the times. The transfer list and other dialogs use
 Qt Widgets with coordinated colors, spacing and selection feedback.
 
+| Light | Dark |
+| --- | --- |
+| [![Transfer list in light mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2/quick/260.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2/quick/260.png) | [![Transfer list in dark mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2/quick/240.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2/quick/240.png) |
+| [![Schedule in light mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2/quick/169.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2/quick/336.png) | [![Schedule in dark mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2/quick/140.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2/quick/315.png) |
+
+[Explore the Windows design preview at 100–200% scaling](https://github.com/wywywywycloud/qBittorrent-material/tree/2b84018e07bdd1d7caab44ec61a75d48d6f4e2a2)
+
 **Try it**
 
 Build with Qt 6.10 or later, including Qt Quick Widgets, Qt Quick Controls and

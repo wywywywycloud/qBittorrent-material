@@ -9,8 +9,12 @@ Each release includes a SHA-256 manifest and a signed Sigstore attestation.
 Use GitHub CLI to check the downloaded file before opening it.
 
 ```sh
-gh attestation verify FILE --repo wywywywycloud/qBittorrent-material
+gh attestation verify FILE --repo wywywywycloud/qBittorrent-material --source-ref refs/heads/material
 ```
+
+Use the same command with the checksum file. For offline verification, add
+the corresponding bundle using `--bundle PLATFORM.sigstore.json` and a trusted
+root as described in [GitHub's guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/verify-attestations-offline).
 
 GitHub's attestation identifies the source repository, workflow and commit.
 It is separate from Windows Authenticode, Apple Developer ID, notarization and

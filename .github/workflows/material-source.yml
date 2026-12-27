@@ -1,0 +1,44 @@
+name: Material source archive
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check that the signed source archive reproduces the tracked tree
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/archive" "$RUNNER_TEMP/unpacked"
+          archive="$RUNNER_TEMP/archive/qBittorrent-material-source.tar.xz"
+          git archive --prefix=qBittorrent-material/ "$GITHUB_SHA" | xz -T2 > "$archive"
+          xz --test "$archive"
+          tar -xJf "$archive" -C "$RUNNER_TEMP/unpacked"
+          src="$RUNNER_TEMP/unpacked/qBittorrent-material"
+          diff -qr --exclude=.git . "$src"
+          test -s "$src/COPYING.GPLv3"
+          test -s "$src/src/gui/desktopstyle/DESIGN-LICENSE.md"
+          test -s "$src/test/quick/tst_Material.qml"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-source
+          path: '${{ runner.temp }}/archive/'
+          if-no-files-found: error
+          compression-level: 0
+
+  sign:
+    needs: source
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    uses: ./.github/workflows/material-provenance.yml
+    with:
+      target: source
