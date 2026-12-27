@@ -24,7 +24,7 @@ jobs:
           - target: linux
             os: ubuntu-24.04
           - target: macos
-            os: macos-15
+            os: macos-26
           - target: windows
             os: windows-2025
     permissions:
