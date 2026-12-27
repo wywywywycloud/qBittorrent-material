@@ -3,6 +3,8 @@ set -euo pipefail
 mkdir -p out package
 cp -R build/qbittorrent.app package/
 cp COPYING* src/gui/desktopstyle/DESIGN-LICENSE.md package/
+mkdir -p package/qbittorrent.app/Contents/PlugIns/platforms
+cp "$(qmake -query QT_INSTALL_PLUGINS)/platforms/libqoffscreen.dylib" package/qbittorrent.app/Contents/PlugIns/platforms/
 macdeployqt package/qbittorrent.app -qmldir=src/gui/desktopstyle -always-overwrite -no-strip
 find package -path '*/Controls/Material/qmldir' | grep Material
 # Ad-hoc signatures for Apple silicon. Release provenance is signed separately.

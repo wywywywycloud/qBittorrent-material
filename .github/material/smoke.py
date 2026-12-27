@@ -113,7 +113,7 @@ def run(executable, root):
 
     logs = [console] + list(config.parent.parent.rglob("*.log"))
     text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in logs)
-    version = re.search(r"qBittorrent started\. Version: (v?\d+\.\d+[^.\s]*(?:\.\S+)*)", text)
+    version = re.search(r"qBittorrent (v5\.3\.2) started\. Process ID:", text)
     listeners = re.findall(r'Successfully listening on IP\. IP: "([^"]+)"', text)
     if (early is not None or (not WINDOWS and result != 0) or FATAL.search(text)
             or not version or set(listeners) != {"127.0.0.1"}

@@ -27,6 +27,8 @@ def deploy():
         "--exclude-plugins", "qsqlibase,qsqlmysql,qsqlodbc,qsqlpsql",
         "--dir", stage, "--qml-deploy-dir", stage / "qml", exe
     ], check=True)
+    # The archive smoke test uses Qt's offscreen backend.
+    shutil.copy2(prefix / "share/qt6/plugins/platforms/qoffscreen.dll", stage / "platforms")
     # Some MSYS2 packages omit the translation index used by windeployqt.
     for catalog in (prefix / "share/qt6/translations").glob("qtbase_*.qm"):
         (stage / "translations").mkdir(exist_ok=True)

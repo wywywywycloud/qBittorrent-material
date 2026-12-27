@@ -3,14 +3,15 @@ name: Material on FreeBSD
 on:
   push:
     branches: [material]
-    paths: [.github/workflows/material-freebsd.yml]
+    paths: ['.github/workflows/material-freebsd.yml', '.github/material/smoke.py', 'src/**', 'test/**', 'CMakeLists.txt']
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   freebsd:
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -30,11 +31,11 @@ jobs:
             set -eu
             # The quarterly repository may predate the Qt Quick APIs used by the fork.
             mkdir -p /usr/local/etc/pkg/repos
-            printf '%s\n' 'FreeBSD: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest" }' \
+            printf '%s\n' 'FreeBSD-ports: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest", mirror_type: "srv", signature_type: "fingerprints", fingerprints: "/usr/share/keys/pkg" }' \
               > /usr/local/etc/pkg/repos/FreeBSD.conf
             export ASSUME_ALWAYS_YES=yes
             pkg update -f
-            pkg install -y cmake ninja pkgconf boost-libs libtorrent-rasterbar2 \
+            pkg install -y python3 cmake ninja pkgconf boost-libs libtorrent-rasterbar2 \
               qt6-base qt6-base_sqldriver-sqlite qt6-declarative qt6-svg qt6-tools \
               qt6-translations dejavu
           run: |
@@ -63,32 +64,6 @@ jobs:
             app="$stage/bin/qbittorrent"
             version=$("$app" --version)
             printf '%s\n' "$version" | grep -F '5.3.2'
-            profile="$work/profile"
-            config="$profile/qBittorrent/config"
-            mkdir -p "$config"
-            cat > "$config/qBittorrent.conf" <<'EOF'
-            [Appearance]
-            MaterialStyle=true
-            [BitTorrent]
-            Session\InterfaceAddress=127.0.0.1
-            Session\DHTEnabled=false
-            Session\LSDEnabled=false
-            Session\PeXEnabled=false
-            [Network]
-            PortForwardingEnabled=false
-            [Preferences]
-            Advanced\updateCheck=false
-            Connection\ResolvePeerCountries=false
-            [WebUI]
-            Enabled=false
-            EOF
-            "$app" --profile="$profile" --confirm-legal-notice --no-splash &
-            pid=$!
-            sleep 7
-            kill -TERM "$pid"
-            wait "$pid"
-            test -d "$profile/qBittorrent/data"
-
             mkdir -p "$stage/licenses" out
             cp COPYING COPYING.GPLv2 COPYING.GPLv3 src/gui/desktopstyle/DESIGN-LICENSE.md "$stage/licenses/"
             printf '%s\n' "$version" "FreeBSD $(freebsd-version) $(uname -m)" > "$stage/BUILD.txt"
@@ -100,7 +75,9 @@ jobs:
             Run ./bin/qbittorrent from the extracted directory.
             EOF
             tar -C "$work" -cJf "$PWD/out/$package.tar.xz" "$package"
-            tar -tJf "out/$package.tar.xz" | grep -F "$package/bin/qbittorrent"
+            mkdir "$work/test"
+            tar -C "$work/test" -xJf "out/$package.tar.xz"
+            python3 .github/material/smoke.py "$work/test/$package/bin/qbittorrent"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -108,3 +85,13 @@ jobs:
           path: out/
           if-no-files-found: error
           compression-level: 0
+
+  sign:
+    needs: freebsd
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    uses: ./.github/workflows/material-provenance.yml
+    with:
+      target: freebsd
