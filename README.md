@@ -1,8 +1,25 @@
-# Material interface review
+# qBittorrent · Classic and Material
 
-These are Windows screenshots from the design branch (base `148efd301`, review `66ba6b9c3`, Qt 6.12).
-Each link opens an actual client window. Sizes are in device-independent pixels
-after Windows constrained the window to the available display.
+[Open the interactive design review](https://wywywywycloud.github.io/qBittorrent-material/)
+
+Compare the upstream Classic client at `148efd301` with the proposed Material style
+at `66ba6b9c3`. Both builds use Qt 6.12 on Windows. Select a screenshot to view it at full size.
+
+| View | Classic | Material |
+| --- | --- | --- |
+| Speed · Light | [![Classic speed settings in light mode](quick/111.png)](quick/294.png) | [![Material speed settings in light mode](quick/169.png)](quick/336.png) |
+| Speed · Dark | [![Classic speed settings in dark mode](quick/082.png)](quick/273.png) | [![Material speed settings in dark mode](quick/140.png)](quick/315.png) |
+| Transfers · Light | [![Classic transfers in light mode](quick/220.png)](quick/220.png) | [![Material transfers in light mode](quick/260.png)](quick/260.png) |
+| Transfers · Dark | [![Classic transfers in dark mode](quick/202.png)](quick/202.png) | [![Material transfers in dark mode](quick/240.png)](quick/240.png) |
+
+[Compare the rate limit fields](https://wywywywycloud.github.io/qBittorrent-material/#alignment).
+Classic stacks upload and download limits in each group. Material puts the two
+directions side by side and uses the same columns for both groups.
+
+## Material layouts
+
+The following screenshots show the proposed style across four languages.
+Sizes are the actual window dimensions in device-independent pixels (DIP).
 
 | Language | Theme | Scale | Size | Schedule | Selection | Error | Behavior | Queue |
 | --- | --- | ---: | --- | --- | --- | --- | --- | --- |
@@ -13,52 +30,25 @@ after Windows constrained the window to the available display.
 | ru | Dark | 125% | 610 × 720 | [on](layouts/ru-Dark-125-on.png) · [off](layouts/ru-Dark-125-off.png) | [selection](layouts/ru-Dark-125-selection.png) | [invalid](layouts/ru-Dark-125-invalid.png) | [behavior](layouts/ru-Dark-125-behavior.png) | [queue](layouts/ru-Dark-125-queue.png) |
 | ru | Light | 200% | 962 × 525 | [on](layouts/ru-Light-200-on.png) · [off](layouts/ru-Light-200-off.png) | [selection](layouts/ru-Light-200-selection.png) | [invalid](layouts/ru-Light-200-invalid.png) | [behavior](layouts/ru-Light-200-behavior.png) | [queue](layouts/ru-Light-200-queue.png) |
 
-## Alignment checks
+[Explore the Russian layout at 125%](https://wywywywycloud.github.io/qBittorrent-material/#narrow).
+In a 610 DIP window, the longest seeding option wraps its value below its label.
+Both tracker headings fit in the settings pane.
 
-Across 12 combinations of window size, language and theme, all 30 groups of
-comparable controls line up. None of the 96 page captures required horizontal
-scrolling. The English windows were 640, 845 and 1150 DIP wide. Russian and
-Arabic were tested at 700 and 950 DIP. A separate narrow profile at 125%
-scaling is shown above.
+## What to look for
 
-| Group | Maximum edge difference before | After |
-| --- | ---: | ---: |
-| Speed · download | 12 DIP | 0 |
-| Appearance · language, style, color scheme | 59 DIP | 0 |
-| Queue · seven limits | 53 DIP | 0 |
-| I2P and proxy · host | 135 DIP | 0 |
-| I2P and proxy · port | 101 DIP | 0 |
-| Saving management | 183 DIP | 0 |
-| Web UI session limits | 132 DIP | 0 |
+- The settings sidebar marks the active page independently of keyboard focus.
+- The [Qt Quick Controls Material style](https://doc.qt.io/qt-6/qtquickcontrols-material.html)
+  supplies the Dense variant, switch, time fields and day picker. In a narrow window
+  the day picker moves below the times.
+- The input accepts Latin, Arabic-Indic and Persian digits. If a time is invalid,
+  a range message appears and leaving the field restores the last valid time.
 
-## What changed during review
+## Test coverage
 
-The time selection in dark mode had white text on a pale blue background.
-In the test harness its contrast rose from 1.70 to 9.02 after changing the
-selected text color. The idle outline is visible in both themes. The day picker
-moves under the time inputs when the row runs out of space. The input parser
-accepts Latin, Arabic-Indic and Persian digits. Invalid times now show a range
-and revert to the last valid value on focus loss.
+The Windows layout check covered eight Material settings pages in 12 profiles.
+All 30 groups of related controls aligned. None of the 96 page views needed
+horizontal scrolling. The English windows were 640, 845 and 1150 DIP wide.
+Russian and Arabic windows were 700 and 950 DIP wide.
 
-[Qt's Material style](https://doc.qt.io/qt-6/qtquickcontrols-material.html)
-provides the Dense variant, switch, text fields and combo box.
-We tested 96 style and state combinations in a separate QML harness.
-These are review observations, not an accessibility certification.
-
-| Light | Dark |
-| --- | --- |
-| [![Transfer list in light mode](quick/260.png)](quick/260.png) | [![Transfer list in dark mode](quick/240.png)](quick/240.png) |
-| [![Scheduler in light mode](quick/169.png)](quick/336.png) | [![Scheduler in dark mode](quick/140.png)](quick/315.png) |
-
-## Narrow windows
-
-At 610 DIP and 125% scale, the Russian BitTorrent page now fits the 433 DIP viewport.
-The previous layout needed 476 DIP. Qt wraps the longest seeding row and the tracker
-titles keep the system text size. [Compare the screenshots](https://wywywywycloud.github.io/qBittorrent-material/#narrow).
-The scheduler reserves space for the error before editing begins.
-
-## Limits
-
-The new English error message needs translation. Full screen-reader testing
-and high-contrast testing on real desktops remain open. The screenshots are
-design comparisons, independent of the release VM tests.
+The English validation message needs translation. Screen readers and system
+high contrast settings still need testing on real desktops.
