@@ -16,12 +16,12 @@ Qt Widgets with coordinated colors, spacing and selection feedback.
 
 | Light | Dark |
 | --- | --- |
-| [![Transfer list in light mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/9a168d7a3fc120641e213f19dc58fc3bf62ad426/quick/260.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/9a168d7a3fc120641e213f19dc58fc3bf62ad426/quick/260.png) | [![Transfer list in dark mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/9a168d7a3fc120641e213f19dc58fc3bf62ad426/quick/240.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/9a168d7a3fc120641e213f19dc58fc3bf62ad426/quick/240.png) |
-| [![Schedule in light mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/9a168d7a3fc120641e213f19dc58fc3bf62ad426/quick/169.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/9a168d7a3fc120641e213f19dc58fc3bf62ad426/quick/336.png) | [![Schedule in dark mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/9a168d7a3fc120641e213f19dc58fc3bf62ad426/quick/140.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/9a168d7a3fc120641e213f19dc58fc3bf62ad426/quick/315.png) |
+| [![Transfer list in light mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/4adbb16b0144e91935110946673d16d72604a873/quick/260.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/4adbb16b0144e91935110946673d16d72604a873/quick/260.png) | [![Transfer list in dark mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/4adbb16b0144e91935110946673d16d72604a873/quick/240.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/4adbb16b0144e91935110946673d16d72604a873/quick/240.png) |
+| [![Schedule in light mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/4adbb16b0144e91935110946673d16d72604a873/quick/169.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/4adbb16b0144e91935110946673d16d72604a873/quick/336.png) | [![Schedule in dark mode](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/4adbb16b0144e91935110946673d16d72604a873/quick/140.png)](https://raw.githubusercontent.com/wywywywycloud/qBittorrent-material/4adbb16b0144e91935110946673d16d72604a873/quick/315.png) |
 
-[Interactive design report](https://wywywywycloud.github.io/qBittorrent-material/) ·
-[Narrow layouts](https://wywywywycloud.github.io/qBittorrent-material/#narrow) ·
-[Windows preview at 100–200% scaling](https://github.com/wywywywycloud/qBittorrent-material/tree/9a168d7a3fc120641e213f19dc58fc3bf62ad426)
+[Interactive design report](https://wywywywycloud.github.io/qBittorrent-material/?v=4adbb16) ·
+[Narrow layouts](https://wywywywycloud.github.io/qBittorrent-material/?v=4adbb16#narrow) ·
+[Windows preview at 100–200% scaling](https://github.com/wywywywycloud/qBittorrent-material/tree/4adbb16b0144e91935110946673d16d72604a873)
 
 **Try it**
 
