@@ -26,6 +26,7 @@ local integrity. The OS may warn about an unrecognized publisher.
 | Windows x64 | ZIP with runtime libraries | Windows Server 2025 |
 | Linux x86-64 | AppImage | Ubuntu 24.04 |
 | macOS arm64 | DMG | macOS 26 |
+| macOS x86-64 | DMG | macOS 26 Intel, manual workflow |
 | FreeBSD amd64 | tar.xz with a list of required system packages | FreeBSD 15.1 |
 
 The build runs the native test suite and Qt Quick interaction tests on each VM.

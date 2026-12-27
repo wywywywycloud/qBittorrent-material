@@ -1,0 +1,82 @@
+name: Material on Intel Mac
+
+# A separate job keeps Intel builds independent of Apple silicon runner availability.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  macos-intel:
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06
+        with:
+          version: '6.10.3'
+          archives: qtbase qtdeclarative qtsvg qttools
+          modules: qtimageformats
+          cache: true
+
+      # Homebrew does not supply an Intel bottle for libtorrent. Use the same
+      # libtorrent and Boost versions as the upstream macOS 2.1 CI job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: arvidn/libtorrent
+          ref: 87b77c039e98200e0e7625ddc5bdc55b44c7f2c1 # v2.1.3
+          path: deps/libtorrent
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare Boost headers and libtorrent
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          if [[ ! -f "$(brew --prefix openssl@3)/include/openssl/ssl.h" ]]; then
+            brew install openssl@3
+          fi
+          export OPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
+          echo "OPENSSL_ROOT_DIR=$OPENSSL_ROOT_DIR" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://archives.boost.io/release/1.91.0/source/boost_1_91_0.tar.gz -o boost.tar.gz
+          echo "5734305f40a76c30f951c9abd409a45a2a19fb546efe4162119250bbe4d3a463  boost.tar.gz" | shasum -a 256 -c -
+          tar -xzf boost.tar.gz
+          cd boost_1_91_0
+          ./bootstrap.sh
+          ./b2 stage --stagedir=./ --with-headers
+          export CMAKE_PREFIX_PATH="$PWD/lib/cmake:$RUNNER_TEMP/prefix:$OPENSSL_ROOT_DIR:${CMAKE_PREFIX_PATH:-}"
+          echo "CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH" >> "$GITHUB_ENV"
+          cmake -S "$GITHUB_WORKSPACE/deps/libtorrent" -B "$RUNNER_TEMP/lt-build" -G Ninja \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/prefix" -DCMAKE_CXX_STANDARD=20 \
+            -DBUILD_SHARED_LIBS=OFF -Ddeprecated-functions=OFF -DCMAKE_BUILD_TYPE=Release \
+            -DBOOST_ROOT="$PWD/lib/cmake"
+          cmake --build "$RUNNER_TEMP/lt-build" --target install --parallel 4
+
+      - name: Test and package the Intel application
+        run: |
+          bash .github/material/build.sh
+          bash .github/material/macos.sh
+          test -s out/qBittorrent-material-macOS-x86_64.dmg
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-macos-intel
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+
+  sign:
+    needs: macos-intel
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    uses: ./.github/workflows/material-provenance.yml
+    with:
+      target: macos-intel
