@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qBittorrent · Material design review</title>
+<style>
+:root{color-scheme:light;--text:#142234;--sub:#506075;--line:#dce3eb;--blue:#135fa9;--soft:#ecf4ff;--paper:#fbfcfe}
+*{box-sizing:border-box}
+html{scroll-padding-top:14px}
+body{margin:0;color:var(--text);background:var(--paper);font:16px/1.53 "Segoe UI",Arial,sans-serif}
+a{color:var(--blue);text-decoration:underline;text-decoration-color:#8bb3d7;text-underline-offset:4px}a:hover{color:#003c78}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{color:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #337dc8;outline-offset:3px}
+main,.top,footer{width:min(1216px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:white}
+.top,nav,.between,.stackcap,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{min-height:74px;padding:12px 0}
+nav{gap:22px;font-size:14px}
+nav a,.brand{text-decoration:none;color:var(--text);font-weight:550}
+.brand{font-size:17px;display:flex;align-items:center;gap:10px;letter-spacing:-.3px}
+.brand svg{height:32px;width:32px}
+.brand small{font-weight:400;border-left:1px solid var(--line);padding-left:12px;color:var(--sub);font-size:14px}
+.hero{padding:42px 0 34px}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(39px,5.6vw,76px)}
+h2{font-size:clamp(31px,3.8vw,51px)}
+h3{font-size:19px;line-height:1.2;font-weight:600;letter-spacing:-.025em}
+.hero p,.lead{max-width:760px;margin-top:14px;color:var(--sub)}
+.kicker{font-size:11.5px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:var(--blue);margin-bottom:13px}
+.num{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+.hero .between{align-items:flex-end}
+.link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:600}
+section{padding:44px 0;border-top:1px solid #becbda}
+fieldset{min-width:0;margin:0;padding:0;border:0}
+legend{font-size:13px;color:var(--sub);font-weight:600;padding:0;margin-bottom:6px}
+.choices{display:grid;gap:4px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.choices button,.tab{border:1px solid #d5deea;background:#fff;border-radius:7px;min-height:42px;padding:5px 6px;font-size:14px;line-height:1.2;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.choices button:hover,.tab:hover{border-color:var(--blue)}
+.choices [aria-pressed=true],.tab[aria-pressed=true]{background:var(--soft);border-color:#468ccc;color:#074989;font-weight:650;box-shadow:inset 0 0 0 .4px #468ccc}
+img{max-width:100%;width:100%;display:block}
+.stackcap{padding:0 0 12px;color:var(--sub);font-size:13px}
+.stackcap a{font-weight:500}
+.stackcap strong{font-weight:600;color:var(--text)}
+dl{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 0;gap:14px}
+dl>div{border-left:1px solid var(--line);padding-left:14px}
+dl>div:first-child{border:0;padding:0}
+dt,figcaption,.note,.fine,footer,.tabnote{font-size:14px;color:var(--sub)}
+dd{font-size:clamp(17px,1.65vw,24px);font-weight:550;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+figcaption{margin-top:12px}
+.note{padding:14px 0 0;border-top:1px solid var(--line);line-height:1.5}
+.note b{color:var(--text)}
+.space{margin:26px 0 0}
+.tab{padding:8px 14px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:10px;border-bottom:1px solid var(--line)}
+thead th{background:#ebf1f8}
+td a{display:inline-block;white-space:nowrap;padding:3px 0}
+th{font-weight:600}
+footer{padding:22px 0 38px;border-top:1px solid var(--line)}
+#lightbox{border:0;border-radius:8px;max-width:96vw;max-height:96vh;padding:14px;background:white;color:var(--text)}
+#lightbox::backdrop{background:#091729ce}
+#lightbox img{max-height:78vh;max-width:90vw;object-fit:contain;width:auto;margin:auto}
+#lightbox .between{padding-bottom:10px;font-size:14px}
+#lightbox button{border:1px solid #cfdae6;border-radius:6px;padding:6px 12px}
+#lightbox p{margin:12px auto 0;text-align:center}
+@media(max-width:930px){
+ nav{gap:14px}.hero{padding:30px 0}
+}
+@media(max-width:620px){
+ .brand small{font-size:12px}.brand{font-size:16px}
+ .top{gap:10px}nav{font-size:13px;gap:8px 14px}
+ .hero p,.lead{font-size:15px}.hero{padding:24px 0}
+ .hero .between .link{margin:0}
+ .stackcap{gap:5px;font-size:12px}
+ dt{font-size:12px}dd{font-size:17px}
+ dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+ dl>div,dl>div:first-child{padding-left:8px;border-left:2px solid #d6e5f6}
+ .choices button,.tab{font-size:13px}
+ section{padding:30px 0}
+ .tab{padding:7px 10px}
+ h3{font-size:18px}
+ #lightbox{padding:8px}
+ #lightbox img{max-height:67vh}
+ #lightbox .between{font-size:12px}
+}
+
+:root{--paper:#f9fbfd}
+.hero h1 em{font-weight:400;color:#175b9d}
+.hero p{font-size:17px;max-width:855px}
+.hero .kicker{display:flex;align-items:center;gap:12px}
+.hero .kicker::before{content:"";width:32px;height:2px;background:#1a68b7}
+section#compare{padding:0 0 42px;border:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+select,.action{font:500 15px "Segoe UI",sans-serif;min-height:42px;padding:8px 13px;border:1px solid #cbd6e4;border-radius:7px;color:var(--text);background:white;max-width:100%}
+select:focus-visible{outline:2px solid #135fa9;outline-offset:3px}
+#theme{min-width:236px}
+.bar>label{display:flex;align-items:center;gap:12px}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+#views figure{position:relative;min-width:0}
+#views .frame,.frame{display:block;cursor:zoom-in;background:#ebf1f8;padding:12px;border-radius:9px;border:1px solid #d5e0ed}
+.frame img{box-shadow:0 3px 12px #112c4715}
+#views .frame img{max-height:514px;object-fit:contain}
+#views .stackcap strong{font-size:17px;letter-spacing:-.3px}
+.tag{color:#1d609d;font-weight:600}
+#drawer{position:relative;max-width:1000px;margin:20px auto 0}
+#drawer img{display:block;height:auto;max-height:65vh;object-fit:contain}
+#drawer #clip{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--f)) 0 0);height:100%}
+#rail{position:absolute;left:var(--f);top:0;bottom:0;width:3px;background:#2c73bc;pointer-events:none}
+#rail span{position:absolute;top:50%;transform:translate(-50%,-50%);background:#125698;color:white;font-size:23px;border:2px solid white;padding:0 10px 4px;box-shadow:0 3px 12px #15395b44;border-radius:24px}
+#ratio{position:absolute;inset:0;width:100%;margin:0;height:100%;opacity:0;cursor:ew-resize}
+#drawer:focus-within{outline:3px solid #2079cf;outline-offset:4px}
+[hidden]{display:none!important}
+#readout{margin-top:16px}
+#compare p{margin-top:13px}
+#compare .note{border-top:0;padding:0}
+.livegrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(312px,1fr);gap:clamp(16px,3vw,38px);align-items:start}
+.livegrid .frame{min-height:365px;display:grid;align-items:center}
+.livegrid img{height:auto;max-height:620px;object-fit:contain;box-shadow:none}
+.livegrid aside{display:grid;gap:18px;min-width:0}
+.livegrid aside select{width:100%}
+.livegrid #lspec{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lspec>div{border-left:2px solid #ccdef1;padding-left:12px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.notes h3{margin:0 0 12px}
+.notes article{border-top:2px solid #aebfd1;padding-top:16px}
+.notes article:first-child{border-top-color:#135fa9}
+ul{padding:0;list-style:none;margin:0}
+li{padding:11px 0;border-top:1px solid var(--line);color:var(--sub)}
+li b{color:var(--text);font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.three article{border-top:1px solid #bdcfe2;padding-top:16px}
+.three h3{margin:9px 0}
+.three p{font-size:15px;color:var(--sub)}
+.big{font-size:clamp(28px,3.8vw,52px);font-family:Georgia,serif;letter-spacing:-.045em;line-height:1.04;color:var(--blue)}
+#repTabs{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:930px){#repTabs{order:3}#views{gap:12px}.livegrid{grid-template-columns:1fr 1fr}.three{gap:17px} #compare .bar label{flex-grow:1}}
+@media(max-width:720px){
+ #views,.livegrid,.notes,.three,#mockScene{grid-template-columns:1fr}
+ .hero p{font-size:15px}.hero h1{font-size:45px}
+ #compare .bar>label{display:block}
+ #compare select{width:100%}
+ .bar .choices{width:100%}
+ #theme{min-width:0}
+ #repTabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bar .fine{display:none}
+ #views .frame,.livegrid .frame{padding:7px;min-height:0}
+ #views .stackcap{padding-bottom:7px}
+ .livegrid aside{gap:14px}
+ .livegrid .frame img{max-height:440px}
+ .livegrid aside .note{margin:0}
+ .three{gap:14px}
+ #readout{display:grid}
+ #readout a{width:100%}
+ .hero .kicker{font-size:10px;letter-spacing:.075em}
+ .hero .kicker::before{width:18px}
+}
+
+:root{scroll-padding-top:82px}
+header{position:sticky;top:0;z-index:5}
+.top{min-height:64px}
+nav a{padding:7px 0;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--blue);border-color:#2678c2}
+select{max-width:100%;min-width:0}
+#alignbar .choices{width:218px}
+#alignment .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.crop{position:relative;display:block;overflow:hidden;aspect-ratio:580/209}
+.crop img{position:absolute;width:134.310345%;max-width:none;left:-32.758621%;top:-5.263158%;box-shadow:none}
+.crop span{position:absolute;inset:23% auto 0 var(--edge);border-left:2px dashed #0086a1;filter:drop-shadow(0 0 1px #fff)}
+.clean .crop span{visibility:hidden}
+.guides{display:inline-flex;align-items:center;gap:7px;min-height:42px;font-size:14px;cursor:pointer}
+.guides input{accent-color:var(--blue);width:18px;height:18px}
+details{margin-top:24px;border:1px solid #d5e0ed;background:white;border-radius:8px;overflow:hidden}
+details[open] summary{border-bottom:1px solid var(--line)}
+summary{padding:14px 18px;font-weight:600;cursor:pointer}
+summary:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+details p{padding:12px 18px}
+.tablewrap{overflow:auto}
+.tablewrap table{white-space:nowrap}
+#records th,#records td{padding:9px 16px}
+#records td:first-child{text-align:left}
+#records td:last-child,#records th:last-child{text-align:right}
+.good{font-weight:600;color:#116246}
+#lightbox{margin:auto}
+#lightbox button{cursor:pointer}
+#lightbox .between{gap:8px}
+#lightbox img:hover{cursor:zoom-in}
+#lightbox .pane{overflow:auto;max-height:78vh;max-width:90vw}
+#lightbox .actual img{max-height:none;max-width:none;cursor:zoom-out}
+#lightbox .between strong{flex-grow:1}
+#lightbox::backdrop{background:#071220da}
+#lightbox div+p{max-width:78ch;font-size:14px;color:var(--sub)}
+.jump{display:flex;gap:7px;align-items:center}
+#scene{width:230px}
+#repTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:236px}
+#repTabs button{padding:7px 14px}
+#drawer{overflow:hidden}
+#drawer #rail span{padding:0 10px 3px;line-height:1.35}
+#drawer img{box-shadow:none}
+#ratio{touch-action:pan-y}
+.tablewrap .matrixlink{background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px;line-height:1.6}
+.matrixlink:hover{text-decoration-thickness:2px}
+#lspec{margin:0}
+.livegrid aside{gap:14px}
+.livegrid aside fieldset{display:grid;grid-template-columns:1fr}
+#preset{min-width:0}
+#liveNote{padding-top:12px}
+#finding{min-height:4.6em}
+#cropSet .frame{padding:8px}
+#alignbar .fine{margin-right:auto}
+#alignbar{margin-top:20px}
+#story{display:flex;gap:32px;align-items:center;margin-top:22px}
+#story p{max-width:710px;color:var(--sub)}
+#number{white-space:nowrap}
+#investigation{max-width:790px}
+#intro{scroll-margin:20px}
+@media(min-width:940px){.hero{padding:34px 0 28px}.hero h1{font-size:clamp(50px,5.25vw,73px)}.hero p{max-width:850px}}
+@media(max-width:930px){
+ :root{scroll-padding-top:100px}
+ .top{gap:0;min-height:0;padding:7px 0}
+ .brand{width:100%;justify-content:center}
+ .brand svg{height:25px;width:25px}
+ nav{width:100%;justify-content:center;gap:22px;font-size:14px}
+ nav a{padding-bottom:4px}
+ #story{gap:18px}
+}
+@media(max-width:720px){
+ #alignment .pair{grid-template-columns:1fr}
+ #story{align-items:flex-start;flex-direction:column;gap:10px}
+ #live .livegrid{display:flex;flex-direction:column}
+ #live aside{width:100%;display:contents}
+ .livegrid fieldset,.livegrid dl,.livegrid>div{width:100%}
+ .livegrid fieldset{order:-2}
+ #phases{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #finding{min-height:0}
+ #alignbar .choices{width:100%}
+ #alignbar .fine{display:block}
+ #alignment .bar,.livegrid{gap:10px}
+ #repTabs{min-width:0}
+ #ratio{min-width:0}
+ #readout{gap:6px}
+ #lightbox .pane{max-height:66vh}
+ #lightbox .between strong{width:100%}
+ #lightbox button{min-height:36px}
+ #lightbox img{max-width:86vw}
+ #lightbox .actual img{max-width:none}
+ .hero .kicker{letter-spacing:.065em}
+ .hero h1{font-size:clamp(38px,10.5vw,47px)}
+ nav{gap:0;justify-content:space-between;font-size:13px}
+ #records th,#records td{padding:8px}
+ #theme{gap:7px}
+}
+@media(max-width:370px){nav{font-size:12px}.brand small{font-size:11px}.hero .kicker{font-size:9.5px}}
+@media print{header{position:static}section,.frame{break-inside:avoid}nav{display:none}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<a class="brand" href="#intro"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#135fa9" rx="8"/><path d="M7 10h18M7 16h18M7 22h18" stroke="white" stroke-width="1.8" stroke-linecap="round"/><g fill="#135fa9" stroke="white" stroke-width="1.7"><circle cx="13" cy="10" r="2.3"/><circle cx="21" cy="16" r="2.3"/><circle cx="10" cy="22" r="2.3"/></g></svg>qBittorrent <small>Design review</small></a>
+<nav aria-label="Report sections"><a href="#compare">Compare</a><a href="#alignment">Alignment</a><a href="#live">Layouts</a><a href="#results">Findings</a><a href="#index">Index</a></nav>
+</div></header>
+<main id="intro">
+<div class="hero">
+<div class="kicker">Windows prototype &nbsp; / &nbsp; Qt 6.12 &nbsp; / &nbsp; Build 258a7ce18</div>
+<h1>qBittorrent <em>in Material</em></h1>
+<p>Classic remains the default. The optional Material style brings Qt Quick Controls to the settings sidebar and the alternative rate scheduler. The main window, tables and other forms continue to use Qt Widgets.</p>
+</div>
+<noscript>Enable JavaScript in your browser to compare the bundled screenshots. All controls run locally.</noscript>
+<section id="compare" aria-label="Compare Classic and Material">
+<div class="bar">
+<label><span class="fine">View</span><select id="scene" aria-label="View to compare"></select></label>
+<div id="theme" class="choices" role="group" aria-label="Color scheme"></div>
+<div class="choices" id="repTabs" role="group" aria-label="Comparison mode"></div>
+</div>
+<div id="views">
+<figure><div class="stackcap"><strong>Classic</strong><a id="cfile" target="_blank" rel="noopener">Full size ↗</a></div>
+<a id="classic" class="frame" data-zoom><img id="ci" alt="Classic"></a></figure>
+<figure><div class="stackcap"><strong class="tag">Material</strong><a id="mfile" target="_blank" rel="noopener">Full size ↗</a></div>
+<a id="material" class="frame" data-zoom><img id="mi" alt="Material"></a></figure>
+</div>
+<div id="overlay" hidden>
+<div class="stackcap space"><a target="_blank" id="clink" rel="noopener">Classic ↗</a><span>Drag or use arrow keys</span><a target="_blank" id="mlink" rel="noopener">Material ↗</a></div>
+<div id="drawer" style="--f:45%"><img id="base" alt="Material"><img id="clip" alt="Classic"><div id="rail"><span aria-hidden="true">↔</span></div><input id="ratio" type="range" min="0" max="100" value="45" aria-label="Percentage of Classic visible"></div>
+</div>
+<div class="bar" id="readout"><h3 id="focusTitle"></h3><a href="#alignment" class="link">Inspect Speed alignment ↓</a></div>
+<p id="focusText" aria-live="polite"></p>
+<p class="note">Select any image to zoom in. The revised client screenshots come from Windows build <code>258a7ce18</code>, based on <code>148efd301</code>. These are prototype captures. Release testing is separate.</p>
+</section>
+<section id="alignment">
+<div class="kicker">02 &nbsp; / &nbsp; Revision history</div>
+<h2>Aligning the Speed columns</h2>
+<p class="lead">In English, the alternative Download field started 6 device-independent pixels (DIP) to the left of the global field and ended 12 DIP early. At 125% scale, that right-edge gap occupied 15 physical pixels. In Arabic the offset went the other way.</p>
+<p class="lead">The schedule still spanned an empty fourth column after a spacer was removed. Restricting it to the three visible columns removes the extra gap. Toggle the guides to check both rows against the same edges.</p>
+<div id="alignbar" class="bar">
+<div id="alignTheme" class="choices" role="group" aria-label="Alignment color scheme"></div>
+<span class="fine">Speed · 779 × 591 DIP · 100%</span>
+<label class="guides"><input type="checkbox" id="guides" checked>Show column guides</label>
+</div>
+<div id="cropSet" class="pair">
+<figure><div class="stackcap"><strong>Before</strong><a id="beforelink" target="_blank" rel="noopener">Full window ↗</a></div>
+<a id="beforezoom" class="frame" data-zoom><div class="crop"><img id="before" alt="Speed before alignment"></div></a></figure>
+<figure><div class="stackcap"><strong class="tag" id="newLabel">After</strong><a id="afterlink" target="_blank" rel="noopener">Full window ↗</a></div>
+<a id="afterzoom" class="frame" data-zoom><div class="crop"><img id="after" alt="Speed after alignment"></div></a></figure>
+</div>
+<div id="story"><div class="big" id="number"></div><p id="investigation"></p></div>
+<p class="lead" id="overflowNote"></p>
+<details id="measures">
+<summary id="measureTitle">Inspect the field coordinates</summary>
+<p class="fine">These values come from the client’s widget geometry at 100% scale. Each interval runs from the left edge up to, but excluding, the right edge. The final column shows the largest absolute difference across all four edges. The screenshots above show a separate 779 DIP example.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Field coordinates in device-independent pixels">
+<table id="records"><thead><tr><th>Profile</th><th>Width</th><th>Revision</th><th>Global upload</th><th>Alternative upload</th><th>Global download</th><th>Alternative download</th><th>Max gap</th></tr></thead><tbody id="recordRows"></tbody></table>
+</div></details>
+<details id="otherfields" hidden>
+<summary>Check alignment on other settings pages</summary>
+<p class="fine">For each group, the table shows the largest difference between left or right field edges across the same 12 window profiles. The log age includes the unit selector. The mail group excludes the encryption selector, which shares its row with a help label.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Alignment changes on other settings pages"><table><thead><tr><th>Page</th><th>Fields</th><th>Before</th><th>After</th></tr></thead><tbody id="otherrows"></tbody></table></div></details>
+</section>
+<section id="live">
+<div class="kicker">03 &nbsp; / &nbsp; Windows client</div>
+<h2>Six windows, four languages</h2>
+<p class="lead">Choose a language, theme and display scale, then inspect a state. The browser scales each screenshot to fit the page. The measurements show the original window size in DIP and the PNG size in physical pixels.</p>
+<div class="livegrid space">
+<div><div class="stackcap"><strong id="lc"></strong><a id="lfile" target="_blank" rel="noopener">Full size ↗</a></div>
+<a data-zoom id="lzoom" class="frame"><img id="li" alt="Options"></a></div>
+<aside>
+<fieldset><legend>Language, theme and display scale</legend><select id="preset" aria-label="Window profile"></select></fieldset>
+<fieldset><legend>Page or schedule state</legend><div class="choices" id="phases"></div></fieldset>
+<p id="finding" aria-live="polite"></p>
+<dl id="lspec"></dl>
+<p class="note" id="liveNote"></p>
+</aside>
+</div>
+</section>
+<section id="results">
+<div class="kicker">04 &nbsp; / &nbsp; Component checks</div>
+<h2>What changed during review</h2>
+<p class="lead">A separate QML test window ran the two components at different widths and font sizes. It covered 96 combinations of density, theme, accent, field style and interaction state. The figures below come from that test window.</p>
+<div class="three space">
+<article><div class="big">56 → 44</div><h3>Time field height in DIP</h3><p>At a width of 488 DIP, Qt’s Dense variant reduced the scheduler height from 126 to 112 DIP. The font also shrank from 16 to 13 pixels. The outlined fields share a border style with the day picker.</p></article>
+<article><div class="big">1.70 → 9.02</div><h3>Selected text contrast</h3><p>White digits were hard to read on the pale selection in dark mode. Switching to dark digits raised the measured contrast ratio to 9.02:1. The light theme measured 6.49:1.</p></article>
+<article><div class="big">4,320</div><h3>Time entries checked</h3><p>The parser accepted every minute from 00:00 through 23:59 using Latin, Arabic-Indic and Persian digits. The test checked the value again after focus left the field.</p></article>
+</div>
+<div class="notes space">
+<article><h3>Observed behavior</h3><ul>
+<li><b>Russian at 610 DIP.</b> The restart notice and the theme file button both fit on the <a href="#live" id="showBehavior">Behavior page</a> at 125% scale.</li>
+<li><b>Responsive layout.</b> The day picker moves below the time fields when the row runs out of space. Long labels can wrap onto two lines.</li>
+<li><b>Keyboard use.</b> The test covered Tab, Shift+Tab, Space and arrow keys. The scheduler reserves space for the error message so invalid times can be corrected without moving the fields.</li>
+<li><b>Reading direction.</b> The Arabic window places the sidebar on the right and reverses the order of the schedule fields.</li>
+</ul></article>
+<article><h3>Limits of this review</h3><ul>
+<li><b>Narrow windows.</b> In the separate Russian test at 610 DIP and 125% scale, seven queue fields line up. The seeding controls below them still need horizontal scrolling. <a href="#live" id="showQueue">Inspect the BitTorrent page</a>.</li>
+<li><b>Localization.</b> The new time error still appears in English in the captured translations. Separate error images are unavailable for German and Arabic.</li>
+<li><b>Accessibility.</b> These checks cover individual controls and color pairs. Screen reader and system high contrast testing on real desktops remains open.</li>
+</ul></article>
+</div>
+</section>
+<section id="index">
+<div class="kicker">05 &nbsp; / &nbsp; Screenshot index</div>
+<h2>Go straight to a view</h2>
+<p class="lead">Choose a view to open the corresponding comparison or window above. All screenshots and controls are included in this report and work offline.</p>
+<details open><summary id="paircount">Classic and Material</summary>
+<div class="tablewrap" role="region" tabindex="0" aria-label="All side-by-side comparisons"><table><thead><tr><th>View</th><th>Light</th><th>Dark</th></tr></thead><tbody id="pairindex"></tbody></table></div></details>
+<details open><summary id="statecount">Window profiles</summary>
+<div class="tablewrap" role="region" tabindex="0" aria-label="All profile screenshots"><table><thead><tr id="statecols"></tr></thead><tbody id="stateindex"></tbody></table></div></details>
+</section>
+</main>
+<footer><span>qBittorrent · Material design review · Windows prototype</span><a href="#intro">Back to top ↑</a></footer>
+<dialog id="lightbox" aria-labelledby="largecaption"><div class="between"><strong id="largecaption"></strong><a id="file" target="_blank" rel="noopener">Open PNG ↗</a><button type="button" id="scale">Actual size</button><button type="button" id="close" autofocus>Close</button></div><div class="pane" id="pan" tabindex="0"><img id="large" alt=""></div></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const {media,live,measurements,columns,coverage,aligned}={"media":{"classic-dark-schedule-on":"images/classic-dark-schedule-on.png","material-dark-schedule-on":"images/material-dark-schedule-on.png","classic-dark-schedule-off":"images/classic-dark-schedule-off.png","material-dark-schedule-off":"images/material-dark-schedule-off.png","classic-dark-settings-ui":"images/classic-dark-settings-ui.png","material-dark-settings-ui":"images/material-dark-settings-ui.png","classic-dark-settings-downloads":"images/classic-dark-settings-downloads.png","material-dark-settings-downloads":"images/material-dark-settings-downloads.png","classic-dark-settings-queue":"images/classic-dark-settings-queue.png","material-dark-settings-queue":"images/material-dark-settings-queue.png","classic-dark-wide":"images/classic-dark-wide.png","material-dark-wide":"images/material-dark-wide.png","classic-dark-medium":"images/classic-dark-medium.png","material-dark-medium":"images/material-dark-medium.png","classic-dark-narrow":"images/classic-dark-narrow.png","material-dark-narrow":"images/material-dark-narrow.png","classic-dark-compact":"images/classic-dark-compact.png","material-dark-compact":"images/material-dark-compact.png","classic-dark-hover":"images/classic-dark-hover.png","material-dark-hover":"images/material-dark-hover.png","classic-dark-content":"images/classic-dark-content.png","material-dark-content":"images/material-dark-content.png","classic-dark-trackers":"images/classic-dark-trackers.png","material-dark-trackers":"images/material-dark-trackers.png","classic-dark-search":"images/classic-dark-search.png","material-dark-search":"images/material-dark-search.png","classic-dark-rss":"images/classic-dark-rss.png","material-dark-rss":"images/material-dark-rss.png","classic-dark-stats-small":"images/classic-dark-stats-small.png","material-dark-stats-small":"images/material-dark-stats-small.png","classic-dark-stats-tall":"images/classic-dark-stats-tall.png","material-dark-stats-tall":"images/material-dark-stats-tall.png","classic-light-schedule-on":"images/classic-light-schedule-on.png","material-light-schedule-on":"images/material-light-schedule-on.png","classic-light-schedule-off":"images/classic-light-schedule-off.png","material-light-schedule-off":"images/material-light-schedule-off.png","classic-light-settings-ui":"images/classic-light-settings-ui.png","material-light-settings-ui":"images/material-light-settings-ui.png","classic-light-settings-downloads":"images/classic-light-settings-downloads.png","material-light-settings-downloads":"images/material-light-settings-downloads.png","classic-light-settings-queue":"images/classic-light-settings-queue.png","material-light-settings-queue":"images/material-light-settings-queue.png","classic-light-wide":"images/classic-light-wide.png","material-light-wide":"images/material-light-wide.png","classic-light-medium":"images/classic-light-medium.png","material-light-medium":"images/material-light-medium.png","classic-light-narrow":"images/classic-light-narrow.png","material-light-narrow":"images/material-light-narrow.png","classic-light-compact":"images/classic-light-compact.png","material-light-compact":"images/material-light-compact.png","classic-light-hover":"images/classic-light-hover.png","material-light-hover":"images/material-light-hover.png","classic-light-content":"images/classic-light-content.png","material-light-content":"images/material-light-content.png","classic-light-trackers":"images/classic-light-trackers.png","material-light-trackers":"images/material-light-trackers.png","classic-light-search":"images/classic-light-search.png","material-light-search":"images/material-light-search.png","classic-light-rss":"images/classic-light-rss.png","material-light-rss":"images/material-light-rss.png","classic-light-stats-small":"images/classic-light-stats-small.png","material-light-stats-small":"images/material-light-stats-small.png","classic-light-stats-tall":"images/classic-light-stats-tall.png","material-light-stats-tall":"images/material-light-stats-tall.png","en-Light-100-behavior":"images/en-Light-100-behavior.png","en-Light-100-off":"images/en-Light-100-off.png","en-Light-100-on":"images/en-Light-100-on.png","en-Light-100-selection":"images/en-Light-100-selection.png","en-Light-100-invalid":"images/en-Light-100-invalid.png","en-Light-100-queue":"images/en-Light-100-queue.png","ru-Dark-125-behavior":"images/ru-Dark-125-behavior.png","ru-Dark-125-off":"images/ru-Dark-125-off.png","ru-Dark-125-on":"images/ru-Dark-125-on.png","ru-Dark-125-selection":"images/ru-Dark-125-selection.png","ru-Dark-125-invalid":"images/ru-Dark-125-invalid.png","ru-Dark-125-queue":"images/ru-Dark-125-queue.png","de-Light-150-behavior":"images/de-Light-150-behavior.png","de-Light-150-off":"images/de-Light-150-off.png","de-Light-150-on":"images/de-Light-150-on.png","de-Light-150-selection":"images/de-Light-150-selection.png","de-Light-150-queue":"images/de-Light-150-queue.png","en-Dark-150-behavior":"images/en-Dark-150-behavior.png","en-Dark-150-off":"images/en-Dark-150-off.png","en-Dark-150-on":"images/en-Dark-150-on.png","en-Dark-150-selection":"images/en-Dark-150-selection.png","en-Dark-150-invalid":"images/en-Dark-150-invalid.png","en-Dark-150-queue":"images/en-Dark-150-queue.png","ar-Dark-200-behavior":"images/ar-Dark-200-behavior.png","ar-Dark-200-off":"images/ar-Dark-200-off.png","ar-Dark-200-on":"images/ar-Dark-200-on.png","ar-Dark-200-selection":"images/ar-Dark-200-selection.png","ar-Dark-200-queue":"images/ar-Dark-200-queue.png","ru-Light-200-behavior":"images/ru-Light-200-behavior.png","ru-Light-200-off":"images/ru-Light-200-off.png","ru-Light-200-on":"images/ru-Light-200-on.png","ru-Light-200-selection":"images/ru-Light-200-selection.png","ru-Light-200-invalid":"images/ru-Light-200-invalid.png","ru-Light-200-queue":"images/ru-Light-200-queue.png","before-dark":"images/before-dark.png","before-light":"images/before-light.png"},"live":{"en-Light-100":{"behavior":[[779,591],[779,591],[779,591]],"off":[[779,591],[779,591],[779,591]],"on":[[779,591],[779,591],[779,591]],"selection":[[779,591],[779,591],[779,591]],"invalid":[[779,591],[779,591],[779,591]],"queue":[[779,591],[779,591],[779,591]]},"ru-Dark-125":{"behavior":[[763,900],[610,720],[610,720]],"off":[[763,900],[610,720],[610,720]],"on":[[763,900],[610,720],[610,720]],"selection":[[763,900],[610,720],[610,720]],"invalid":[[763,900],[610,720],[610,720]],"queue":[[763,900],[610,720],[610,720]]},"de-Light-150":{"behavior":[[1290,818],[860,545],[860,545]],"off":[[1290,818],[860,545],[860,545]],"on":[[1290,818],[860,545],[860,545]],"selection":[[1290,818],[860,545],[860,545]],"queue":[[1290,818],[860,545],[860,545]]},"en-Dark-150":{"behavior":[[1380,975],[920,650],[920,650]],"off":[[1380,975],[920,650],[920,650]],"on":[[1380,975],[920,650],[920,650]],"selection":[[1380,975],[920,650],[920,650]],"invalid":[[1380,975],[920,650],[920,650]],"queue":[[1380,975],[920,650],[920,650]]},"ar-Dark-200":{"behavior":[[1520,1050],[760,525],[760,640]],"off":[[1520,1050],[760,525],[760,640]],"on":[[1520,1050],[760,525],[760,640]],"selection":[[1520,1050],[760,525],[760,640]],"queue":[[1520,1050],[760,525],[760,640]]},"ru-Light-200":{"behavior":[[1924,1050],[962,525],[1160,590]],"off":[[1924,1050],[962,525],[1160,590]],"on":[[1924,1050],[962,525],[1160,590]],"selection":[[1924,1050],[962,525],[1160,590]],"invalid":[[1924,1050],[962,525],[1160,590]],"queue":[[1924,1050],[962,525],[1160,590]]}},"measurements":[{"lang":"en","theme":"Light","width":640,"before":[206,407,419,620,206,401,413,608],"after":[206,407,419,620,206,407,419,620]},{"lang":"en","theme":"Light","width":845,"before":[255,534,546,825,255,528,540,813],"after":[255,534,546,825,255,534,546,825]},{"lang":"en","theme":"Light","width":1150,"before":[327,723,735,1130,327,717,729,1118],"after":[327,723,735,1130,327,723,735,1130]},{"lang":"en","theme":"Dark","width":640,"before":[206,407,419,620,206,401,413,608],"after":[206,407,419,620,206,407,419,620]},{"lang":"en","theme":"Dark","width":845,"before":[255,534,546,825,255,528,540,813],"after":[255,534,546,825,255,534,546,825]},{"lang":"en","theme":"Dark","width":1150,"before":[327,723,735,1130,327,717,729,1118],"after":[327,723,735,1130,327,723,735,1130]},{"lang":"ru","theme":"Light","width":700,"before":[220,444,456,680,220,438,450,668],"after":[220,444,456,680,220,444,456,680]},{"lang":"ru","theme":"Light","width":950,"before":[280,599,611,930,280,593,605,918],"after":[280,599,611,930,280,599,611,930]},{"lang":"ru","theme":"Dark","width":700,"before":[220,444,456,680,220,438,450,668],"after":[220,444,456,680,220,444,456,680]},{"lang":"ru","theme":"Dark","width":950,"before":[280,599,611,930,280,593,605,918],"after":[280,599,611,930,280,599,611,930]},{"lang":"ar","theme":"Dark","width":700,"before":[257,481,21,245,263,481,33,251],"after":[257,481,21,245,257,481,21,245]},{"lang":"ar","theme":"Dark","width":950,"before":[352,671,21,340,358,671,33,346],"after":[352,671,21,340,352,671,21,340]}],"columns":[["Behavior","Language, style and color scheme",59,0],["Behavior","Log size and age, including the unit selector",88,0],["BitTorrent","Seven queue limits and thresholds",53,0],["Connection","I2P and proxy host fields",135,0],["Connection","I2P and proxy port fields",101,0],["Downloads","Content layout and stop condition",21,0],["Downloads","Torrent management options",183,0],["Downloads","Mail addresses, host and sign-in fields",38,0],["WebUI","Sign-in limits and session timeout",132,0]],"coverage":{"total":96,"overflow":0},"aligned":true}
+for(const name of Object.keys(media)){
+ if(media[name].startsWith('images/'))continue
+ const file=Uint8Array.from(atob(media[name]),c=>c.charCodeAt(0))
+ media[name]=URL.createObjectURL(new Blob([file],{type:'image/png'}))
+}
+const data={
+ 'schedule-on':['Speed · schedule on','Time and day at a glance','Both windows show the same schedule. Material places the switch above two time fields and the day picker. The sidebar keeps all nine sections visible at this height.'],
+ 'schedule-off':['Speed · schedule off','Visible while disabled','Switching off the schedule leaves the saved times and day visible. Compare the contrast of the labels and the position of the switch.'],
+ 'settings-ui':['Behavior','Choosing the interface','Look at the startup options and the space available for translated labels. The Material sidebar keeps the existing section icons.'],
+ 'settings-downloads':['Downloads','Field widths and grouping','Compare the spacing around the file options and the width available for a backup path.'],
+ 'settings-queue':['BitTorrent · queue','Related numeric settings','Compare the checkboxes, numeric fields and group labels. Qt Widgets still draws this part of the window.'],
+ 'wide':['Transfers · 1280 px','Scanning a full list','Check how much of each name remains readable and how the selected row stands out from nearby rows.'],
+ 'medium':['Transfers · 960 px','A narrower table','Compare the visible columns while keeping the filter panel open.'],
+ 'narrow':['Transfers · 640 px','Making room for the list','Collapsing the filters to icons gives the table more space. Some icons need a text hint to explain their purpose.'],
+ 'compact':['Collapsed filters','Using the window width','Compare the width of the transfer list when the sidebar shows only icons.'],
+ 'hover':['Filter labels','Identifying a filter','Hovering over the collapsed sidebar reveals the filter names in Material.'],
+ 'content':['Content','Selecting files in a tree','Follow the folder hierarchy, checkboxes and the highlighted file. Both interfaces keep the Qt Widgets tree.'],
+ 'trackers':['Trackers','Sorting a table','Compare column widths and the sort indicator in the active header.'],
+ 'search':['Search','Filters above the results','The windows have the same dimensions. Compare the space reserved for filters and the number of visible results.'],
+ 'rss':['RSS','Reading across panes','Look at the spacing of the feed tree, article list and reading pane.'],
+ 'stats-small':['Statistics · compact','Reading a short window','Both versions need scrolling at 410 × 365 pixels. Compare which figures fit before the first scroll.'],
+ 'stats-tall':['Statistics · tall','Reading a taller window','More of the statistics fit at 540 × 700 pixels. Compare the section boundaries and length of the rows.']
+}
+const languages={en:'English',ru:'Russian',de:'German',ar:'Arabic'}
+const themes={light:'Light',dark:'Dark'}
+const phaseNames={on:'Enabled',off:'Disabled',selection:'Selection',invalid:'Error',behavior:'Behavior',queue:'Queue'}
+const findings={
+ behavior:'The Behavior page groups the Material option with the existing style and theme controls.',
+ off:'The schedule is disabled. Compare the time labels with the editable rate limits above.',
+ on:'The two times and day picker form a single group. On a narrow window the day picker can move below the times.',
+ selection:'The start time is selected. Check the contrast between the digits and the highlight.',
+ invalid:'The invalid value 19:99 triggers a range hint. Leaving the field restores the previous valid time.',
+ queue:'This page combines Qt Quick navigation with groups and numeric controls drawn by Qt Widgets.'
+}
+let mode='pair', theme='light', selected='on'
+function choose(node,entries,current,onchange){
+ const el=$(node)
+ el.replaceChildren()
+ for(const [key,value] of Object.entries(entries)){
+  const b=document.createElement('button')
+  b.type='button'; b.textContent=value;b.dataset.value=key
+  b.setAttribute('aria-pressed',key===current)
+  b.onclick=()=>{ for(const btn of el.children)btn.setAttribute('aria-pressed',btn===b);onchange(key)}
+  el.append(b)
+ }
+}
+function setPicture(image,link,full,key,label){
+ $(full).href=$(link).href=$(image).src=media[key]
+ $(image).alt=label
+}
+for(const [id,d] of Object.entries(data))$('scene').add(new Option(d[0],id))
+function compare(){
+ const item=$('scene').value,[label,title,detail]=data[item]
+ const suffix='-'+theme+'-'+item
+ setPicture('ci','classic','cfile','classic'+suffix,label+' · Classic · '+theme)
+ setPicture('mi','material','mfile','material'+suffix,label+' · Material · '+theme)
+ $('clip').src=$('clink').href=$('ci').src
+ $('base').src=$('mlink').href=$('mi').src
+ $('clip').alt=$('ci').alt
+ $('base').alt=$('mi').alt
+ $('focusTitle').textContent=title
+ $('focusText').textContent=detail
+ $('views').hidden=mode==='drag';$('overlay').hidden=mode!=='drag'
+}
+$('scene').onchange=compare
+choose('theme',themes,theme,k=>{theme=k;compare()})
+choose('repTabs',{pair:'Side by side',drag:'Slider'},mode,k=>{mode=k;compare()})
+const narrow=matchMedia('(max-width:720px)')
+function labelMode(){$('repTabs').firstElementChild.textContent=narrow.matches?'Stacked':'Side by side'}
+narrow.addEventListener('change',labelMode)
+labelMode()
+$('ratio').oninput=e=>{
+ const value=e.target.value+'%'
+ $('drawer').style.setProperty('--f',value)
+ e.target.setAttribute('aria-valuetext',value+' Classic')
+}
+compare()
+
+function align(t){
+ setPicture('before','beforezoom','beforelink','before-'+t,'Speed · before · '+t)
+ setPicture('after','afterzoom','afterlink','material-'+t+'-schedule-on','Speed · '+(aligned?'after':'baseline')+' · '+t)
+}
+choose('alignTheme',themes,'light',align)
+align('light')
+for(const crop of document.querySelectorAll('.crop')){
+ for(const x of [239,493,505,759]){
+  const ruler=document.createElement('span')
+  ruler.style.setProperty('--edge',(x-190)/580*100+'%')
+  crop.append(ruler)
+ }
+}
+$('guides').onchange=e=>$('cropSet').classList.toggle('clean',!e.target.checked)
+function cell(row,text,tag='td'){
+ const el=document.createElement(tag)
+ el.textContent=text
+ if(tag==='th' && row.parentElement.tagName==='TBODY')el.scope='row'
+ row.append(el)
+ return el
+}
+const difference=edges=>Math.max(...edges.slice(0,4).map((v,i)=>Math.abs(v-edges[i+4])))
+const maxGap=id=>Math.max(...measurements.filter(v=>v[id]).map(v=>difference(v[id])))
+const count=measurements.filter(v=>v.after).length
+const complete=aligned && count===measurements.length
+$('number').textContent=maxGap('before')+(complete?' → '+maxGap('after'):'')+' DIP'
+$('measureTitle').textContent='Inspect the field coordinates · '+measurements.length+' window profiles'
+$('investigation').textContent=complete ?
+ (maxGap('after')===0?'All four edges line up in every measured window. ':'There are still differences in field position. ')+
+ 'The figures show the largest offset across both upload and download fields in the original and revised builds. The dashed lines trace the edges of the global fields.' :
+ 'The original build showed this maximum offset. The updated screenshots are pending.'
+if(!aligned)$('newLabel').textContent='Baseline · awaiting update'
+for(const item of measurements){
+ for(const stage of ['before','after']){
+  const edges=item[stage]
+  if(!edges)continue
+  const row=$('recordRows').insertRow()
+  cell(row,languages[item.lang]+' · '+item.theme,'th')
+  cell(row,item.width)
+  cell(row,stage==='before'?'Before':'After')
+  for(const i of [0,4,2,6])cell(row,'['+edges[i]+', '+edges[i+1]+')')
+  const gap=difference(edges)
+  cell(row,gap+' DIP').className=gap===0?'good':''
+ }
+}
+
+if(coverage){
+ $('overflowNote').textContent=coverage.overflow+' of '+coverage.total+' page views required horizontal scrolling in the revised build. This test covered eight settings pages in each of 12 profiles at 100% scale. The smallest widths were 640 DIP in English and 700 DIP in Russian and Arabic.'
+}else $('overflowNote').hidden=true
+if(columns.length){
+ $('otherfields').hidden=false
+ for(const [page,label,before,after] of columns){
+  const row=$('otherrows').insertRow()
+  cell(row,page,'th')
+  cell(row,label)
+  cell(row,before+' DIP')
+  cell(row,after+' DIP').className=after===0?'good':''
+ }
+}
+const presets=Object.keys(live)
+function profile(id){
+ const [lang,t,d]=id.split('-')
+ return [languages[lang],t,d+'%'].join(' · ')
+}
+for(const id of presets)$('preset').add(new Option(profile(id),id))
+$('preset').value='ru-Dark-125'
+const dims=pair=>pair.join(' × ')
+function showLive(){
+ const id=$('preset').value, allowed=Object.keys(live[id])
+ if(!allowed.includes(selected))selected='on'
+ const [px,frame,req]=live[id][selected]
+ setPicture('li','lzoom','lfile',id+'-'+selected,profile(id)+' · '+phaseNames[selected])
+ $('lc').textContent=phaseNames[selected]+' · '+dims(frame)+' DIP'
+ $('finding').textContent=selected==='on'&&id.startsWith('ar-')?'The Arabic layout reads right to left. The sidebar sits on the right, with the start time on the right of the end time.':findings[selected]
+ if(id==='ru-Dark-125'){
+  if(selected==='queue')$('finding').textContent='The seven queue fields align. The horizontal scrollbar at the bottom remains necessary for the seeding options in this 610 DIP window.'
+  if(selected==='behavior')$('finding').textContent='The restart notice wraps to two lines. The theme file button fits within the 610 DIP window.'
+ }
+ $('liveNote').textContent=(req.join()!==frame.join()?'The available desktop area limited the actual window size. ':'The window fits at the requested size. ')+(allowed.includes('invalid')?'':'No separate error screenshot was captured for this profile.')
+ $('lspec').replaceChildren()
+ for(const [label,value] of [['Requested · DIP',dims(req)],['Actual · DIP',dims(frame)],['PNG · pixels',dims(px)],['Screenshots',allowed.length]]){
+  const block=document.createElement('div')
+  cell(block,label,'dt')
+  cell(block,value,'dd')
+  $('lspec').append(block)
+ }
+}
+function changeProfile(){
+ showLive()
+ choose('phases',Object.fromEntries(Object.entries(phaseNames).filter(([k])=>live[$('preset').value][k])),selected,k=>{selected=k;showLive()})
+}
+$('preset').onchange=changeProfile;changeProfile()
+for(const [id,phase] of [['showQueue','queue'],['showBehavior','behavior']]){
+ $(id).onclick=()=>{$('preset').value='ru-Dark-125';selected=phase;changeProfile();$('preset').focus({preventScroll:true})}
+}
+
+function jump(row,label,id,callback){
+ const target=cell(row,'')
+ const a=document.createElement('a')
+ a.textContent=label
+ a.className='matrixlink'
+ a.setAttribute('aria-label',row.querySelector('th').textContent+' · '+label)
+ a.href='#'+id
+ a.onclick=()=>{callback();$(id==='live'?'preset':'scene').focus({preventScroll:true})}
+ target.append(a)
+}
+$('paircount').textContent='Classic and Material · '+Object.keys(data).length*2+' comparisons'
+for(const [k,[label]] of Object.entries(data)){
+ const row=$('pairindex').insertRow()
+ cell(row,label,'th')
+ for(const t of Object.keys(themes))jump(row,themes[t],'compare',()=>{
+  $('scene').value=k
+  $('theme').querySelector('[data-value="'+t+'"]').click()
+ })
+}
+$('statecount').textContent='Window profiles · '+Object.values(live).reduce((n,p)=>n+Object.keys(p).length,0)+' screenshots'
+for(const heading of ['Profile',...Object.values(phaseNames)])cell($('statecols'),heading,'th')
+for(const id of presets){
+ const row=$('stateindex').insertRow()
+ cell(row,profile(id),'th')
+ for(const k of Object.keys(phaseNames)){
+  if(!live[id][k]){cell(row,'—');continue}
+  jump(row,phaseNames[k],'live',()=>{$('preset').value=id;selected=k;changeProfile()})
+ }
+}
+
+const dlg=$('lightbox')
+function zoom(actual){
+ $('pan').classList.toggle('actual',actual)
+ $('scale').textContent=actual?'Fit window':'Actual size'
+ $('pan').scrollTop=$('pan').scrollLeft=0
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[data-zoom]')
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||!dlg.showModal)return
+ e.preventDefault()
+ $('large').alt=$('largecaption').textContent=a.querySelector('img').alt
+ $('large').src=$('file').href=a.href
+ zoom(false)
+ dlg.showModal()
+})
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
+$('close').onclick=()=>dlg.close()
+$('large').onclick=$('scale').onclick=()=>zoom(!$('pan').classList.contains('actual'))
+const anchors=[...document.querySelectorAll('nav a')]
+function indicate(){
+ let current=anchors[0]
+ for(const a of anchors)if($(a.hash.slice(1)).getBoundingClientRect().top<=130)current=a
+ if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-4)current=anchors.at(-1)
+ for(const a of anchors){
+  if(current===a)a.setAttribute('aria-current','location')
+  else a.removeAttribute('aria-current')
+ }
+}
+addEventListener('scroll',indicate,{passive:true});indicate()
+</script>
+</body></html>
