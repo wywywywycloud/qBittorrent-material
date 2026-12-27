@@ -1,6 +1,6 @@
 # Material interface review
 
-These are Windows screenshots from the design branch (base `148efd301`, review `258a7ce18`, Qt 6.12).
+These are Windows screenshots from the design branch (base `148efd301`, review `66ba6b9c3`, Qt 6.12).
 Each link opens an actual client window. Sizes are in device-independent pixels
 after Windows constrained the window to the available display.
 
@@ -50,10 +50,15 @@ These are review observations, not an accessibility certification.
 | [![Transfer list in light mode](quick/260.png)](quick/260.png) | [![Transfer list in dark mode](quick/240.png)](quick/240.png) |
 | [![Scheduler in light mode](quick/169.png)](quick/336.png) | [![Scheduler in dark mode](quick/140.png)](quick/315.png) |
 
+## Narrow windows
+
+At 610 DIP and 125% scale, the Russian BitTorrent page now fits the 433 DIP viewport.
+The previous layout needed 476 DIP. Qt wraps the longest seeding row and the tracker
+titles keep the system text size. [Compare the screenshots](https://wywywywycloud.github.io/qBittorrent-material/#narrow).
+The scheduler reserves space for the error before editing begins.
+
 ## Limits
 
-The Russian BitTorrent page still scrolls horizontally in the separate 610 DIP window.
-The scheduler now reserves space for the error before editing begins.
 The new English error message needs translation. Full screen-reader testing
 and high-contrast testing on real desktops remain open. The screenshots are
 design comparisons, independent of the release VM tests.
