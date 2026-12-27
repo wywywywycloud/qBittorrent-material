@@ -1,3 +1,46 @@
+# qBittorrent-material
+
+A refreshed desktop edition of [qBittorrent](https://www.qbittorrent.org/) by
+[wywywywycloud](https://github.com/wywywywycloud). This independent fork tracks
+[stable 5.3.2](https://github.com/qbittorrent/qBittorrent/releases/tag/release-5.3.2).
+
+**What changed**
+
+Settings navigation and the speed scheduler use
+[Qt Quick Controls Material](https://doc.qt.io/qt-6/qtquickcontrols-material.html).
+The Dense desktop variant keeps controls compact. Outlined time fields, visible
+keyboard focus and a separate marker for the active page help distinguish
+selection from focus in both light and dark themes. At narrow widths the day
+selector moves below the times. The transfer list and other dialogs use
+Qt Widgets with coordinated colors, spacing and selection feedback.
+
+**Try it**
+
+Build with Qt 6.10 or later, including Qt Quick Widgets, Qt Quick Controls and
+the Material QML module. Follow [INSTALL](INSTALL) below. Material is on by
+default. To return to the classic interface, clear **Tools → Options → Behavior →
+Use Material style** and restart. External themes and the OS high contrast
+preference take precedence at startup. Use `-DQUICK_MATERIAL=OFF` for a
+Widgets-only build. To test alongside an existing client, use a separate
+`--profile=<directory>`.
+
+**Updates**
+
+We aim to sync with upstream stable releases roughly every two months.
+Critical security and stability fixes are reviewed as soon as they appear and
+can ship ahead of that schedule.
+
+[Releases](https://github.com/wywywywycloud/qBittorrent-material/releases) ·
+[Builds and VM tests](https://github.com/wywywywycloud/qBittorrent-material/actions/workflows/material.yml) ·
+[Report a fork issue](https://github.com/wywywywycloud/qBittorrent-material/issues) ·
+[Design by wywywywycloud · GPL-3.0](src/gui/desktopstyle/DESIGN-LICENSE.md)
+
+The documentation below describes upstream qBittorrent. Its PGP key, download
+links, badges and support channels belong to the upstream project.
+Fork packages use their own [verification procedure](RELEASES.md).
+
+---
+
 # qBittorrent - A BitTorrent client in Qt
 
 [![GitHub Actions CI Status](https://github.com/qbittorrent/qBittorrent/actions/workflows/ci_ubuntu.yaml/badge.svg)](https://github.com/qbittorrent/qBittorrent/actions)

@@ -1,0 +1,110 @@
+name: Material on FreeBSD
+
+on:
+  push:
+    branches: [material]
+    paths: [.github/workflows/material-freebsd.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freebsd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build, test and package in FreeBSD 15.1 amd64
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: '15.1'
+          cpu: 3
+          mem: 6144
+          sync: rsync
+          copyback: true
+          prepare: |
+            set -eu
+            # The quarterly repository may predate the Qt Quick APIs used by the fork.
+            mkdir -p /usr/local/etc/pkg/repos
+            printf '%s\n' 'FreeBSD: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest" }' \
+              > /usr/local/etc/pkg/repos/FreeBSD.conf
+            export ASSUME_ALWAYS_YES=yes
+            pkg update -f
+            pkg install -y cmake ninja pkgconf boost-libs libtorrent-rasterbar2 \
+              qt6-base qt6-base_sqldriver-sqlite qt6-declarative qt6-svg qt6-tools \
+              qt6-translations dejavu
+          run: |
+            set -eu
+            freebsd-version
+            pkg info -x '^(qt6-|libtorrent-rasterbar2|boost-libs)'
+            work=$(mktemp -d /tmp/qbt-material.XXXXXXXX)
+            build="$work/build"
+            package=qBittorrent-material-5.3.2-freebsd15-amd64
+            stage="$work/$package"
+            export PATH="/usr/local/lib/qt6/bin:$PATH"
+            export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+            export XDG_RUNTIME_DIR="$work/runtime"
+            mkdir -m 700 "$XDG_RUNTIME_DIR"
+
+            cmake -S . -B "$build" -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$stage" \
+              -DCMAKE_CXX_FLAGS=-DBOOST_STACKTRACE_GNU_SOURCE_NOT_REQUIRED \
+              -DGUI=ON -DQUICK_MATERIAL=ON -DTESTING=ON
+            grep -q '^QUICK_MATERIAL:BOOL=ON$' "$build/CMakeCache.txt"
+            cmake --build "$build" --parallel 3
+            ctest --test-dir "$build/test" --output-on-failure --no-tests=error
+            qmltestrunner -input test/quick
+            cmake --install "$build" --strip
+
+            app="$stage/bin/qbittorrent"
+            version=$("$app" --version)
+            printf '%s\n' "$version" | grep -F '5.3.2'
+            profile="$work/profile"
+            config="$profile/qBittorrent/config"
+            mkdir -p "$config"
+            cat > "$config/qBittorrent.conf" <<'EOF'
+            [Appearance]
+            MaterialStyle=true
+            [BitTorrent]
+            Session\InterfaceAddress=127.0.0.1
+            Session\DHTEnabled=false
+            Session\LSDEnabled=false
+            Session\PeXEnabled=false
+            [Network]
+            PortForwardingEnabled=false
+            [Preferences]
+            Advanced\updateCheck=false
+            Connection\ResolvePeerCountries=false
+            [WebUI]
+            Enabled=false
+            EOF
+            "$app" --profile="$profile" --confirm-legal-notice --no-splash &
+            pid=$!
+            sleep 7
+            kill -TERM "$pid"
+            wait "$pid"
+            test -d "$profile/qBittorrent/data"
+
+            mkdir -p "$stage/licenses" out
+            cp COPYING COPYING.GPLv2 COPYING.GPLv3 src/gui/desktopstyle/DESIGN-LICENSE.md "$stage/licenses/"
+            printf '%s\n' "$version" "FreeBSD $(freebsd-version) $(uname -m)" > "$stage/BUILD.txt"
+            pkg query '%n-%v' | sort >> "$stage/BUILD.txt"
+            cat > "$stage/README.txt" <<'EOF'
+            FreeBSD 15 amd64. This build uses shared libraries from FreeBSD packages.
+            Install the runtime packages from the latest repository with
+            pkg install libtorrent-rasterbar2 boost-libs qt6-base qt6-base_sqldriver-sqlite qt6-declarative qt6-svg qt6-translations dejavu
+            Run ./bin/qbittorrent from the extracted directory.
+            EOF
+            tar -C "$work" -cJf "$PWD/out/$package.tar.xz" "$package"
+            tar -tJf "out/$package.tar.xz" | grep -F "$package/bin/qbittorrent"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-freebsd
+          path: out/
+          if-no-files-found: error
+          compression-level: 0
