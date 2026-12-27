@@ -32,7 +32,3 @@ The build runs the native test suite and Qt Quick interaction tests on each VM.
 The startup check uses the offscreen Qt platform with a temporary profile.
 This covers initialization and loading the runtime. It does not test transfers,
 every desktop environment, screen readers or hardware acceleration.
-
-Upstream also lists OS/2. This edition needs Qt 6.10 with Qt Quick Controls.
-The [OS/2 Qt port](https://github.com/bitwiseworks/qtbase-os2) targets Qt 5.
-We have no verified build or supported package for OS/2.

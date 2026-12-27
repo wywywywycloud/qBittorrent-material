@@ -17,15 +17,33 @@ export EXTRA_PLATFORM_PLUGINS="libqoffscreen.so"
 export APPIMAGE_EXTRACT_AND_RUN=1
 # Do not bundle the optional Qt plugin drivers for external databases.
 mkdir -p "$RUNNER_TEMP/unused"
+restore_plugins() {
+  for plugin in "$RUNNER_TEMP/unused"/*.so; do
+    if [[ -f "$plugin" ]]; then
+      case "$(basename "$plugin")" in
+        libqsql*) mv "$plugin" "$QT_PLUGIN_PATH/sqldrivers/" ;;
+        libqtiff.so) mv "$plugin" "$QT_PLUGIN_PATH/imageformats/" ;;
+      esac
+    fi
+  done
+}
+trap restore_plugins EXIT
 for driver in sqldrivers/libqsql{mimer,mysql,oci}.so imageformats/libqtiff.so; do
   if test -f "$QT_PLUGIN_PATH/$driver"; then mv "$QT_PLUGIN_PATH/$driver" "$RUNNER_TEMP/unused/"; fi
 done
 ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt
+restore_plugins
+trap - EXIT
 find AppDir -path '*/Controls/Material/qmldir' | grep Material
+# AppImage file managers look for a top-level .DirIcon.
+cp dist/unix/menuicons/192x192/apps/qbittorrent.png AppDir/qbittorrent.png
+ln -s qbittorrent.png AppDir/.DirIcon
 mkdir -p AppDir/apprun-hooks
 cp .github/workflows/helper/appimage/export_vars.sh AppDir/apprun-hooks/
 image="out/qBittorrent-material-Linux-x86_64.AppImage"
 NO_APPSTREAM=1 OUTPUT="$image" ./linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage
 unset QT_PLUGIN_PATH LD_LIBRARY_PATH QML2_IMPORT_PATH QML_IMPORT_PATH
 "$image" --appimage-extract >/dev/null
+test -s squashfs-root/.DirIcon
+test -s squashfs-root/usr/qml/QtQuick/Controls/Material/libqtquickcontrols2materialstyleplugin.so
 python3 .github/material/smoke.py "$PWD/squashfs-root/AppRun"
